@@ -42,5 +42,7 @@ class Save extends DatabaseContext
                 $related->ctx()->db_save(data: $data[$related->getParentPropertyName()]);
             }
         }
+
+        $this->node->ctx()->db_afterSave();
     }
 }
