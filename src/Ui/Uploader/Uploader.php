@@ -29,7 +29,7 @@ class Uploader extends Component
         );
 
         return <<<HTML
-            <div class="uploader" id="{$this->image->getUid()}">
+            <div class="uploader {$this->if($this->image->_view()?->hidden, 'hidden')}" id="{$this->image->getUid()}">
                 <div class="uploader_head">
                     <h5>{$this->pl($this->image->_view()?->label ?? 'Upload')}</h5>
                     <form {$this->pl($this->image->ctx()->htmx_upload())}</form>
