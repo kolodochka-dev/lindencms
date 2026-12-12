@@ -9,6 +9,8 @@
 
     <link href="{{ asset('vendor/lindencms/cms/assets/app.css') }}" rel="stylesheet">
     <script src="{{ asset('vendor/lindencms/cms/assets/app.js') }}" type="module"></script>
+
+    <meta name="robots" content="noindex, nofollow">
 </head>
 
 <body>
