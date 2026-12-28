@@ -27,17 +27,32 @@ export class QuillEditor extends Module {
 
         document.body.addEventListener('htmx:historyRestore', () => this.load());
 
-        document.body.addEventListener('htmx:configRequest', function (event) {
-            // Check if this is a save request
+        // document.body.addEventListener('htmx:configRequest', function (event) {
+        //     // Check if this is a save request
+        //     if (event.detail.elt.closest('[hx-post]')) {
+        //         // Find all Quill editors
+        //         const quillEditors = document.querySelectorAll('.quill-editor');
+
+        //         quillEditors.forEach((editor) => {
+        //             if (editor && editor.quill) {
+        //                 // Get the specific field name from data-name attribute
+        //                 const fieldName = editor.dataset.name;
+        //                 const content = editor.quill.root.innerHTML;
+
+        //                 event.detail.parameters[fieldName] = content;
+        //             }
+        //         });
+        //     }
+        // });
+
+        document.body.addEventListener('htmx:configRequest', (event) => {
             if (event.detail.elt.closest('[hx-post]')) {
-                // Find all Quill editors
                 const quillEditors = document.querySelectorAll('.quill-editor');
 
                 quillEditors.forEach((editor) => {
-                    if (editor && editor.quill) {
-                        // Get the specific field name from data-name attribute
+                    if (editor?.quill) {
                         const fieldName = editor.dataset.name;
-                        const content = editor.quill.root.innerHTML;
+                        const content = this.normalize(editor.quill.root.innerHTML);
 
                         event.detail.parameters[fieldName] = content;
                     }
@@ -126,9 +141,19 @@ export class QuillEditor extends Module {
             }
 
             // Sync content to textarea on change
+            // if (!isDisabled) {
+            //     quill.on('text-change', () => {
+            //         const html = quill.root.innerHTML;
+            //         if (textarea) {
+            //             textarea.value = html;
+            //         }
+            //     });
+            // }
+
             if (!isDisabled) {
                 quill.on('text-change', () => {
-                    const html = quill.root.innerHTML;
+                    const html = this.normalize(quill.root.innerHTML);
+
                     if (textarea) {
                         textarea.value = html;
                     }
@@ -138,5 +163,45 @@ export class QuillEditor extends Module {
             // Store reference
             element.quill = quill;
         });
+    }
+
+    normalize(html) {
+        return this.normalizeLists(html);
+    }
+
+    normalizeLists(html) {
+        const template = document.createElement('template');
+        template.innerHTML = html;
+
+        template.content.querySelectorAll('ol').forEach(ol => {
+            const items = [...ol.children];
+
+            let currentList = null;
+            let currentType = null;
+
+            items.forEach(li => {
+                const type = li.dataset.list === 'bullet'
+                    ? 'ul'
+                    : 'ol';
+
+                if (type !== currentType) {
+                    currentList = document.createElement(type);
+                    ol.parentNode.insertBefore(currentList, ol);
+
+                    currentType = type;
+                }
+
+                li.removeAttribute('data-list');
+
+                const ui = li.querySelector(':scope > .ql-ui');
+                if (ui) ui.remove();
+
+                currentList.appendChild(li);
+            });
+
+            ol.remove();
+        });
+
+        return template.innerHTML;
     }
 }
