@@ -153,7 +153,7 @@ export class QuillEditor extends Module {
             if (!isDisabled) {
                 quill.on('text-change', () => {
                     const html = this.normalize(quill.root.innerHTML);
-
+                    console.log('Normalized HTML:', html); // Debugging line
                     if (textarea) {
                         textarea.value = html;
                     }
